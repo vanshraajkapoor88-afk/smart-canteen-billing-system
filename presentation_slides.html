@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Canteen POS - Project Presentation Slides</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Roboto,Helvetica,sans-serif; }
+    body { background:var(--bg); color:var(--text); height:100vh; overflow:hidden; display:flex; flex-direction:column; user-select:none; }
+
+    /* Top Bar */
+    .top-bar { display:flex; justify-content:space-between; align-items:center; padding:12px 28px; background:rgba(30,41,59,0.85); backdrop-filter:blur(8px); border-bottom:1px solid var(--card-border); z-index:50; }
+    .top-title { font-size:0.9rem; font-weight:700; color:var(--cyan); display:flex; align-items:center; gap:8px; }
+    .top-controls { display:flex; align-items:center; gap:12px; }
+    .btn-top { background:#334155; color:#cbd5e1; border:1px solid #475569; padding:6px 14px; border-radius:6px; font-size:0.8rem; font-weight:600; cursor:pointer; transition:0.2s; }
+    .btn-top:hover { background:#475569; color:#fff; }
+
+    /* Slide Viewport */
+    .viewport { flex:1; display:flex; align-items:center; justify-content:center; padding:24px 40px; position:relative; }
+    .slide-container { width:100%; max-width:1240px; height:85vh; background:var(--bg); border:1px solid var(--card-border); border-radius:20px; padding:48px 56px; display:none; flex-direction:column; justify-content:space-between; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); position:relative; overflow-y:auto; animation:fadeIn 0.3s ease; }
+    .slide-container.active { display:flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slide Header */
+    .slide-category { font-size:0.85rem; font-weight:800; color:var(--cyan); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:6px; }
+    .slide-heading { font-size:2.2rem; font-weight:800; color:#fff; line-height:1.2; margin-bottom:28px; }
+
+    /* Grid Layouts */
+    .grid-3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; flex:1; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2, 1fr); gap:24px; flex:1; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; flex:1; }
+
+    /* Content Cards */
+    .card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:24px; display:flex; flex-direction:column; justify-content:flex-start; }
+    .card-title { font-size:1.15rem; font-weight:700; color:var(--cyan); margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+    .card-list { list-style:none; display:flex; flex-direction:column; gap:10px; font-size:0.92rem; color:var(--muted); line-height:1.45; }
+    .card-list li { position:relative; padding-left:18px; }
+    .card-list li::before { content:"•"; color:var(--cyan); font-weight:bold; position:absolute; left:0; font-size:1.2rem; line-height:1; }
+
+    /* Title Slide Specifics */
+    .title-badge { display:inline-block; background:rgba(52,211,153,0.15); color:var(--green); border:1px solid rgba(52,211,153,0.4); padding:6px 14px; border-radius:20px; font-size:0.8rem; font-weight:700; margin-bottom:18px; }
+    .title-main { font-size:3.5rem; font-weight:900; line-height:1.15; background:linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:16px; }
+    .title-sub { font-size:1.2rem; color:var(--muted); max-width:850px; line-height:1.5; margin-bottom:32px; }
+    .title-meta-box { background:var(--card-bg); border:1px solid var(--card-border); border-radius:12px; padding:18px 24px; display:flex; justify-content:space-between; align-items:center; font-size:0.9rem; color:var(--cyan); font-weight:600; }
+
+    /* Bottom Navigation Controls */
+    .nav-bar { display:flex; justify-content:space-between; align-items:center; padding:14px 40px; background:#1e293b; border-top:1px solid var(--card-border); z-index:50; }
+    .nav-counter { font-size:0.9rem; font-weight:700; color:var(--muted); }
+    .nav-btns { display:flex; gap:12px; align-items:center; }
+    .nav-btn { background:#0284c7; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-weight:700; font-size:0.9rem; cursor:pointer; transition:0.2s; display:flex; align-items:center; gap:6px; }
+    .nav-btn:hover { background:#0369a1; }
+    .nav-btn:disabled { background:#334155; color:#64748b; cursor:not-allowed; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-title">
+      <span>&#127835; Smart Canteen POS & Billing System</span>
+      <span style="color:var(--muted); font-weight:normal;">&bull; B.Tech CSE Presentation</span>
+    </div>
+    <div class="top-controls">
+      <button class="btn-top" onclick="toggleFullscreen()">&#9974; Fullscreen (F)</button>
+      <button class="btn-top" onclick="window.open('canteen_app.html')">&#128241; Open Live App</button>
+    </div>
+  </div>
+
+  <!-- Slides Viewport -->
+  <main class="viewport">
+
+    <!-- SLIDE 1: Title & Team Introduction -->
+    <section class="slide-container active" id="slide-1">
+      <div>
+        <div class="title-badge">&#127942; 1ST-YEAR B.TECH CSE HACKATHON PROJECT</div>
+        <div class="title-main" style="font-size:2.8rem; margin-bottom:8px;">Smart Canteen POS &<br>Billing System</div>
+        <div class="title-sub" style="font-size:1.05rem; margin-bottom:20px;">A high-performance Point-of-Sale engine engineered in pure C with dynamic memory allocation, binary file persistence, and student loyalty rewards.</div>
+      </div>
+
+      <!-- Team Members & Teacher In-Charge Cards -->
+      <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:14px; margin-bottom:18px;">
+        <div class="card" style="border-top:3px solid var(--cyan); padding:16px;">
+          <div style="font-size:1.1rem; font-weight:700; color:#fff;">Lead Developer</div>
+          <div style="font-size:0.85rem; font-weight:700; color:var(--cyan); margin:4px 0;">Core Architecture</div>
+          <div style="font-size:0.75rem; color:var(--muted);">B.Tech CSE &bull; Team Member</div>
+        </div>
+        <div class="card" style="border-top:3px solid var(--cyan); padding:16px;">
+          <div style="font-size:1.1rem; font-weight:700; color:#fff;">Systems Developer</div>
+          <div style="font-size:0.85rem; font-weight:700; color:var(--cyan); margin:4px 0;">Data Structures</div>
+          <div style="font-size:0.75rem; color:var(--muted);">B.Tech CSE &bull; Team Member</div>
+        </div>
+        <div class="card" style="border-top:3px solid var(--cyan); padding:16px;">
+          <div style="font-size:1.1rem; font-weight:700; color:#fff;">QA &amp; Loyalty Dev</div>
+          <div style="font-size:0.85rem; font-weight:700; color:var(--cyan); margin:4px 0;">Loyalty &amp; Testing</div>
+          <div style="font-size:0.75rem; color:var(--muted);">B.Tech CSE &bull; Team Member</div>
+        </div>
+        <div class="card" style="border-top:3px solid var(--green); padding:16px;">
+          <div style="font-size:1.1rem; font-weight:700; color:var(--green);">Faculty Mentor</div>
+          <div style="font-size:0.85rem; font-weight:700; color:#fff; margin:4px 0;">Teacher In-Charge</div>
+          <div style="font-size:0.75rem; color:var(--muted);">Hackathon Faculty Mentor</div>
+        </div>
+      </div>
+
+      <div class="title-meta-box">
+        <span>Language: Standard C99</span>
+        <span>Storage: Binary Files (.dat)</span>
+        <span>Memory: Dynamic Heap (malloc/free)</span>
+        <span>Architecture: Modular (.h/.c)</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Dedicated Team & Mentor Profile Slide -->
+    <section class="slide-container" id="slide-2">
+      <div>
+        <div class="slide-category">Team &amp; Mentorship</div>
+        <div class="slide-heading">Project Contributors &amp; Faculty In-Charge</div>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:16px; flex:1;">
+        <div class="card" style="border-left:4px solid var(--cyan);">
+          <div style="font-size:1.2rem; font-weight:700; color:#fff;">Lead Developer</div>
+          <div style="font-size:0.9rem; font-weight:700; color:var(--cyan); margin:4px 0;">Core Architecture</div>
+          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">System Architecture &amp; Core Logic</div>
+          <ul class="card-list" style="font-size:0.82rem;">
+            <li>Engineered modular C structure (.h/.c).</li>
+            <li>Implemented binary file I/O operations.</li>
+            <li>Configured cross-platform ANSI colors.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-left:4px solid var(--cyan);">
+          <div style="font-size:1.2rem; font-weight:700; color:#fff;">Systems Developer</div>
+          <div style="font-size:0.9rem; font-weight:700; color:var(--cyan); margin:4px 0;">Data Structures</div>
+          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">Data Structures &amp; Dynamic Cart</div>
+          <ul class="card-list" style="font-size:0.82rem;">
+            <li>Designed dynamic heap cart (malloc/free).</li>
+            <li>Built item addition and deletion logic.</li>
+            <li>Handled stock threshold validation.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-left:4px solid var(--cyan);">
+          <div style="font-size:1.2rem; font-weight:700; color:#fff;">QA &amp; Loyalty Dev</div>
+          <div style="font-size:0.9rem; font-weight:700; color:var(--cyan); margin:4px 0;">Loyalty &amp; Testing</div>
+          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">Loyalty Engine &amp; Testing</div>
+          <ul class="card-list" style="font-size:0.82rem;">
+            <li>Engineered student loyalty cashback system.</li>
+            <li>Built automated combo discount rules.</li>
+            <li>Sanitized input buffer edge cases.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-left:4px solid var(--green);">
+          <div style="font-size:1.2rem; font-weight:700; color:var(--green);">Faculty Mentor</div>
+          <div style="font-size:0.9rem; font-weight:700; color:#fff; margin:4px 0;">Teacher In-Charge</div>
+          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">Hackathon Faculty Mentor</div>
+          <ul class="card-list" style="font-size:0.82rem;">
+            <li>Project scope definition &amp; guidance.</li>
+            <li>Validation of algorithm efficiency.</li>
+            <li>Hackathon evaluation oversight.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Problem Statement -->
+    <section class="slide-container" id="slide-2">
+      <div>
+        <div class="slide-category">The Challenge</div>
+        <div class="slide-heading">Real-World Campus Canteen Bottlenecks</div>
+      </div>
+      <div class="grid-3">
+        <div class="card" style="border-left: 4px solid var(--red);">
+          <div class="card-title">&#9200; 1. Peak-Hour Rush</div>
+          <ul class="card-list">
+            <li>Massive queue congestion during 15-minute lecture breaks.</li>
+            <li>Manual paper token writing wastes 45-60 seconds per order.</li>
+            <li>Cashier computation mistakes under high-volume pressure.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-left: 4px solid var(--yellow);">
+          <div class="card-title">&#128269; 2. Inventory Blindness</div>
+          <ul class="card-list">
+            <li>Students stand in long lines only to find dishes sold out.</li>
+            <li>No real-time stock shields to block out-of-stock items.</li>
+            <li>Kitchen staff has zero proactive low-stock warnings.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-left: 4px solid var(--cyan);">
+          <div class="card-title">&#128203; 3. Accounting & Loyalty Gaps</div>
+          <ul class="card-list">
+            <li>Paper receipts get lost, preventing end-of-day auditing.</li>
+            <li>Zero digital loyalty incentives for regular campus diners.</li>
+            <li>Cloud solutions require heavy internet and expensive servers.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: Proposed Solution -->
+    <section class="slide-container" id="slide-3">
+      <div>
+        <div class="slide-category">Our Solution</div>
+        <div class="slide-heading">Lightweight, Crash-Proof POS Engine in C</div>
+      </div>
+      <div class="grid-2">
+        <div class="card" style="border-top: 3px solid var(--cyan);">
+          <div class="card-title">&#128421;&#65039; Self-Service Ordering Terminal</div>
+          <p style="color:var(--muted); font-size:0.95rem; line-height:1.5;">Intuitive 1-to-n numbered selection flow. Customers browse real-time inventory, add/remove dynamic items, and complete checkout in under 10 seconds.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--yellow);">
+          <div class="card-title">&#128737;&#65039; Automated Stock Shielding</div>
+          <p style="color:var(--muted); font-size:0.95rem; line-height:1.5;">Inventory automatically decrements on checkout. Items with stock &lt; 5 trigger yellow warnings; sold-out items are automatically shielded from being ordered.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--green);">
+          <div class="card-title">&#127942; Roll-Number Loyalty Engine</div>
+          <p style="color:var(--muted); font-size:0.95rem; line-height:1.5;">Students enter their roll number to earn 5% digital cashback on every purchase, redeemable as immediate cash discounts on their next meal.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--cyan);">
+          <div class="card-title">&#9889; Zero-Dependency Architecture</div>
+          <p style="color:var(--muted); font-size:0.95rem; line-height:1.5;">Built without external frameworks, npm packages, or SQL servers. A single native C executable runs smoothly on any entry-level computer.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: Architecture -->
+    <section class="slide-container" id="slide-4">
+      <div>
+        <div class="slide-category">System Architecture</div>
+        <div class="slide-heading">Modular C Engineering (.h &amp; .c Separation)</div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">&#128196; Header Contracts (include/)</div>
+          <ul class="card-list">
+            <li><strong>models.h:</strong> Struct definitions for Item, Cart, Order, and Student.</li>
+            <li><strong>colors.h:</strong> Cross-platform ANSI escape colors.</li>
+            <li><strong>file_manager.h:</strong> Disk I/O contracts.</li>
+            <li><strong>customer.h &amp; admin.h:</strong> Business logic boundaries.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">&#9881;&#65039; Logic Engines (src/)</div>
+          <ul class="card-list">
+            <li><strong>main.c:</strong> Streamlined startup loop and routing.</li>
+            <li><strong>customer.c:</strong> Dynamic heap cart and loyalty cashback.</li>
+            <li><strong>admin.c:</strong> Password-authenticated CRUD and sales reports.</li>
+            <li><strong>ui_utils.c:</strong> ASCII tables, receipt rendering, and _getch().</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">&#128190; Persistence Layer (data/)</div>
+          <ul class="card-list">
+            <li><strong>menu.dat:</strong> Binary food catalog with live stock counts.</li>
+            <li><strong>sales.dat:</strong> Append-only historical order ledger.</li>
+            <li><strong>students.dat:</strong> Direct-record loyalty accounts.</li>
+            <li><strong>Zero SQL overhead:</strong> Direct byte serialization.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: Memory Deep Dive -->
+    <section class="slide-container" id="slide-5">
+      <div>
+        <div class="slide-category">CS Fundamentals</div>
+        <div class="slide-heading">Dynamic Heap Memory vs Fixed-Width Binary Layout</div>
+      </div>
+      <div class="grid-2">
+        <div class="card" style="border-left: 4px solid var(--green);">
+          <div class="card-title">&#129525; Dynamic Cart (malloc / realloc / free)</div>
+          <ul class="card-list">
+            <li>Cart is allocated dynamically using <code>malloc(cap * sizeof(CartItem))</code>.</li>
+            <li><strong>Geometric Expansion:</strong> When full, cart capacity doubles via <code>realloc()</code> to maintain O(1) amortized insertions.</li>
+            <li>Sequential shifting prevents memory holes on item removals.</li>
+            <li><strong>Zero Memory Leaks:</strong> Heap memory is strictly freed via <code>free_cart()</code> on checkout or cancellation.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-left: 4px solid var(--cyan);">
+          <div class="card-title">&#128452;&#65039; Fixed-Width Binary Struct Persistence</div>
+          <ul class="card-list">
+            <li><strong>Why no raw pointers in files?</strong> Storing a pointer writes a volatile memory address that corrupts on app exit.</li>
+            <li>Fixed-width char arrays (<code>name[40]</code>) guarantee exact binary serialization across disk I/O.</li>
+            <li>Direct in-place updates using <code>fseek(fp, id * sizeof(Item), SEEK_SET)</code>.</li>
+            <li><strong>Soft Deletion:</strong> <code>is_active</code> flag allows hiding items without breaking historical receipts.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: Smart Features -->
+    <section class="slide-container" id="slide-6">
+      <div>
+        <div class="slide-category">Hackathon Highlights</div>
+        <div class="slide-heading">Features That Make This Project Stand Out</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">&#128290; 1. Dual S.No / ID Resolver</div>
+          <p style="color:var(--muted); font-size:0.92rem; line-height:1.45;">Customers order using friendly 1-to-n serial numbers. The engine automatically maps the serial number to the internal product ID, eliminating confusion.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">&#127942; 2. Student Loyalty Cashback</div>
+          <p style="color:var(--muted); font-size:0.92rem; line-height:1.45;">Every rupee spent earns 5% digital cashback in points (1 Point = ₹1). Students redeem points at checkout for instant subtotal deductions.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">&#127854; 3. Smart Combo-Offer Engine</div>
+          <p style="color:var(--muted); font-size:0.92rem; line-height:1.45;">The engine inspects cart categories in real-time. If a student pairs any meal/snack with a beverage, an instant ₹10 combo discount applies automatically.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">&#128200; 4. Daily Sales &amp; Best-Seller Analytics</div>
+          <p style="color:var(--muted); font-size:0.92rem; line-height:1.45;">Admin reports aggregate gross turnover, GST tax liabilities, total orders, and identify the #1 most popular dish sold during peak hours.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: Robustness -->
+    <section class="slide-container" id="slide-7">
+      <div>
+        <div class="slide-category">Engineering Excellence</div>
+        <div class="slide-heading">Defensive Programming &amp; Bug-Proofing</div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">&#128737;&#65039; Input Sanitization</div>
+          <ul class="card-list">
+            <li>Strict validation of <code>scanf()</code> return values.</li>
+            <li>Buffer flushing with <code>while(getchar() != '\n')</code> completely prevents infinite terminal loops.</li>
+            <li>Numeric bounds verification on serial numbers and quantities.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">&#9889; Smooth Terminal UI</div>
+          <ul class="card-list">
+            <li>Eliminated hanging pauses using native Windows <code>_getch()</code>.</li>
+            <li>Screen advances immediately on any single keypress.</li>
+            <li>Password masking with <code>*</code> hides manager credentials from onlookers.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">&#128193; File System Safety</div>
+          <ul class="card-list">
+            <li>Self-healing storage: <code>_mkdir("data")</code> auto-creates folder if missing.</li>
+            <li>Auto-seeds default menu and student accounts on initial launch.</li>
+            <li>Append-only write modes guarantee audit integrity.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: Operational Walkthrough -->
+    <section class="slide-container" id="slide-8">
+      <div>
+        <div class="slide-category">System Walkthrough</div>
+        <div class="slide-heading">Live Operational Flow (Customer &amp; Billing)</div>
+      </div>
+      <div class="grid-4">
+        <div class="card" style="border-top:3px solid var(--cyan);">
+          <div class="card-title">Step 1</div>
+          <strong style="color:#fff; margin-bottom:8px;">Student ID / Guest</strong>
+          <p style="color:var(--muted); font-size:0.85rem; line-height:1.45;">Enter Roll No (e.g. <code>2026CSE001</code>) or choose <code>GUEST</code>. System loads existing loyalty points.</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--green);">
+          <div class="card-title">Step 2</div>
+          <strong style="color:#fff; margin-bottom:8px;">Numbered Menu</strong>
+          <p style="color:var(--muted); font-size:0.85rem; line-height:1.45;">Browse items 1 to n. Enter serial number and desired quantity. Dynamic cart memory expands automatically.</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--yellow);">
+          <div class="card-title">Step 3</div>
+          <strong style="color:#fff; margin-bottom:8px;">Smart Discounts</strong>
+          <p style="color:var(--muted); font-size:0.85rem; line-height:1.45;">System auto-detects meal+drink combo (₹10 off) and prompts to redeem loyalty points.</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--cyan);">
+          <div class="card-title">Step 4</div>
+          <strong style="color:#fff; margin-bottom:8px;">Instant Invoice</strong>
+          <p style="color:var(--muted); font-size:0.85rem; line-height:1.45;">Select UPI/Cash/Card. Calculates 5% GST, logs order to <code>sales.dat</code>, and prints receipt.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: Future Scope -->
+    <section class="slide-container" id="slide-9">
+      <div>
+        <div class="slide-category">Future Roadmap</div>
+        <div class="slide-heading">Scalability &amp; Next Technical Iterations</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">&#128246; 1. RFID / NFC Student Card Tap</div>
+          <p style="color:var(--muted); font-size:0.92rem; line-height:1.45;">Integrate USB smart card readers so students can tap their physical college ID cards for instant zero-touch authentication and balance deduction.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">&#128187; 2. Kitchen Display System (KDS)</div>
+          <p style="color:var(--muted); font-size:0.92rem; line-height:1.45;">Implement a TCP/IP socket server in C to broadcast newly placed orders in real-time to kitchen screens over local WiFi.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">&#128241; 3. Dynamic QR Code Generation</div>
+          <p style="color:var(--muted); font-size:0.92rem; line-height:1.45;">Generate dynamic UPI payment QR codes directly in the console using ASCII blocks or thermal receipt printers for seamless mobile payments.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">&#128256; 4. Multi-Counter Concurrency</div>
+          <p style="color:var(--muted); font-size:0.92rem; line-height:1.45;">Add multi-threading with mutex locks (<code>pthread</code>) to allow multiple billing terminals to access a shared network datastore safely.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: Conclusion -->
+    <section class="slide-container" id="slide-10">
+      <div>
+        <div class="title-badge">&#127891; SUMMARY &amp; CONCLUSION</div>
+        <div class="title-main">Thank You!<br>Ready for Live Demonstration</div>
+        <div class="title-sub">The Smart Canteen POS system shows how low-level C fundamentals can solve high-volume campus logistics with speed, memory safety, and elegance.</div>
+      </div>
+      <div class="title-meta-box" style="flex-direction:column; align-items:flex-start; gap:8px;">
+        <div><strong>GitHub Repository:</strong> <a href="https://github.com/vanshraajkapoor88-afk/smart-canteen-billing-system" target="_blank" style="color:var(--cyan); text-decoration:none;">https://github.com/vanshraajkapoor88-afk/smart-canteen-billing-system</a></div>
+        <div><strong>Tech Stack:</strong> Standard C99 &bull; Dynamic Heap Arrays &bull; Direct Binary File I/O</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <footer class="nav-bar">
+    <button class="nav-btn" id="btnPrev" onclick="changeSlide(-1)">&#8592; Previous</button>
+    <div class="nav-counter" id="slideCounter">Slide 1 of 11</div>
+    <button class="nav-btn" id="btnNext" onclick="changeSlide(1)">Next &#8594;</button>
+  </footer>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 11;
+
+    function showSlide(index) {
+      if (index < 1 || index > totalSlides) return;
+      currentSlide = index;
+
+      document.querySelectorAll('.slide-container').forEach((el, i) => {
+        el.classList.toggle('active', i + 1 === currentSlide);
+      });
+
+      document.getElementById('slideCounter').innerText = `Slide ${currentSlide} of ${totalSlides}`;
+      document.getElementById('btnPrev').disabled = currentSlide === 1;
+      document.getElementById('btnNext').innerText = currentSlide === totalSlides ? 'Finish' : 'Next →';
+    }
+
+    function changeSlide(direction) {
+      showSlide(currentSlide + direction);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // Keyboard navigation
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        changeSlide(1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'Backspace' || e.key === 'PageUp') {
+        changeSlide(-1);
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen();
+      }
+    });
+
+    // Initialize
+    showSlide(1);
+  </script>
+</body>
+</html>

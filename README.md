@@ -6,6 +6,16 @@ Developed as a 1st-Year B.Tech CSE Hackathon project demonstrating computer scie
 
 ---
 
+## 👥 Project Team & Mentorship
+
+- **Mentorship:** Faculty-Mentored Academic Project
+- **Team Members:**
+  - **Lead Developer** — *System Architecture & Core Logic*
+  - **Systems Developer** — *Data Structures & Dynamic Cart*
+  - **Loyalty & QA Developer** — *Loyalty Engine & Testing*
+
+---
+
 ## 🌟 Key Features
 
 ### 🖥️ Customer Terminal Portal
