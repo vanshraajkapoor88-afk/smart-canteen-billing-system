@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Canteen POS & Billing App</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --accent: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Roboto,Helvetica,sans-serif; }
+    body { background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; }
+    
+    /* Top Navigation */
+    header { background:#1e293b; border-bottom:1px solid var(--card-border); padding:16px 28px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo-icon { width:42px; height:42px; background:linear-gradient(135deg, #38bdf8, #818cf8); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:22px; }
+    .brand h1 { font-size:1.3rem; font-weight:700; background:linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .brand p { font-size:0.78rem; color:var(--muted); }
+    .header-actions { display:flex; align-items:center; gap:14px; }
+    .btn { padding:8px 16px; border-radius:8px; border:none; font-weight:600; font-size:0.85rem; cursor:pointer; transition:0.2s; display:inline-flex; align-items:center; gap:6px; }
+    .btn-primary { background:#0284c7; color:#fff; }
+    .btn-primary:hover { background:#0369a1; }
+    .btn-admin { background:#334155; color:#cbd5e1; border:1px solid #475569; }
+    .btn-admin:hover { background:#475569; color:#fff; }
+
+    /* Main Container Split */
+    .app-layout { display:grid; grid-template-columns: 1fr 380px; flex:1; max-width:1440px; margin:0 auto; width:100%; gap:24px; padding:24px; }
+    
+    /* Left: Catalog */
+    .catalog-section { display:flex; flex-direction:column; gap:20px; }
+    .banner-loyalty { background:linear-gradient(90deg, rgba(56,189,248,0.1), rgba(52,211,153,0.1)); border:1px solid rgba(56,189,248,0.3); border-radius:14px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; }
+    .loyalty-input-wrap { display:flex; gap:8px; align-items:center; }
+    .input-box { background:#0f172a; border:1px solid var(--card-border); color:#fff; padding:8px 12px; border-radius:8px; font-size:0.85rem; outline:none; }
+    .input-box:focus { border-color:var(--primary); }
+
+    /* Category Filter Tabs */
+    .category-tabs { display:flex; gap:10px; overflow-x:auto; padding-bottom:4px; }
+    .tab-btn { background:#1e293b; border:1px solid var(--card-border); color:var(--muted); padding:8px 18px; border-radius:20px; font-size:0.85rem; font-weight:600; cursor:pointer; transition:0.2s; }
+    .tab-btn.active { background:#38bdf8; color:#0f172a; border-color:#38bdf8; }
+
+    /* Food Items Grid */
+    .items-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:18px; }
+    .food-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; transition:0.2s; position:relative; }
+    .food-card:hover { transform:translateY(-3px); border-color:#475569; box-shadow:0 10px 20px rgba(0,0,0,0.3); }
+    .food-emoji { font-size:36px; text-align:center; margin-bottom:10px; }
+    .food-name { font-weight:700; font-size:1rem; margin-bottom:4px; }
+    .food-cat { font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
+    .food-footer { display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.06); }
+    .food-price { font-size:1.15rem; font-weight:800; color:var(--primary); }
+    .stock-badge { font-size:0.7rem; font-weight:700; padding:3px 8px; border-radius:12px; }
+    .stock-in { background:rgba(52,211,153,0.15); color:var(--accent); }
+    .stock-low { background:rgba(251,191,36,0.15); color:var(--warning); }
+    .stock-out { background:rgba(248,113,113,0.15); color:var(--danger); }
+    .btn-add { background:#0284c7; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.8rem; }
+    .btn-add:disabled { background:#334155; color:#64748b; cursor:not-allowed; }
+
+    /* Right: Cart Panel */
+    .cart-panel { background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; height:calc(100vh - 120px); position:sticky; top:90px; }
+    .cart-header { display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid var(--card-border); }
+    .cart-title { font-size:1.15rem; font-weight:700; }
+    .cart-items-list { overflow-y:auto; flex:1; margin:14px 0; display:flex; flex-direction:column; gap:10px; }
+    .cart-empty { text-align:center; color:var(--muted); font-size:0.9rem; margin-top:40px; }
+    .cart-item-row { display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding:10px 12px; border-radius:10px; border:1px solid var(--card-border); }
+    .cart-item-info { flex:1; }
+    .cart-item-name { font-weight:600; font-size:0.88rem; }
+    .cart-item-rate { font-size:0.75rem; color:var(--muted); }
+    .qty-controls { display:flex; align-items:center; gap:8px; margin:0 12px; }
+    .qty-btn { width:24px; height:24px; background:#334155; color:#fff; border:none; border-radius:4px; cursor:pointer; font-weight:bold; }
+    .cart-item-total { font-weight:700; font-size:0.9rem; color:var(--primary); min-width:60px; text-align:right; }
+
+    /* Order Summary Card */
+    .summary-card { background:#0f172a; border-radius:12px; padding:14px; border:1px solid var(--card-border); display:flex; flex-direction:column; gap:8px; font-size:0.85rem; }
+    .summary-row { display:flex; justify-content:space-between; }
+    .summary-total { font-size:1.15rem; font-weight:800; color:var(--accent); border-top:1px dashed var(--card-border); padding-top:8px; margin-top:4px; }
+    .combo-badge { background:rgba(52,211,153,0.15); color:var(--accent); padding:4px 8px; border-radius:6px; font-size:0.75rem; font-weight:bold; text-align:center; }
+    .btn-checkout { width:100%; margin-top:12px; padding:12px; background:linear-gradient(90deg, #10b981, #059669); color:#fff; border:none; border-radius:10px; font-size:1rem; font-weight:700; cursor:pointer; transition:0.2s; }
+    .btn-checkout:hover { filter:brightness(1.1); }
+    .btn-checkout:disabled { background:#334155; color:#64748b; cursor:not-allowed; }
+
+    /* Modal Styling */
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:none; justify-content:center; align-items:center; z-index:200; padding:20px; }
+    .modal-box { background:#1e293b; border:1px solid var(--card-border); border-radius:16px; max-width:440px; width:100%; padding:24px; box-shadow:0 20px 40px rgba(0,0,0,0.5); }
+    .modal-receipt { background:#fff; color:#000; font-family:'Courier New', monospace; padding:20px; border-radius:8px; margin-top:12px; }
+    .receipt-row { display:flex; justify-content:space-between; font-size:0.85rem; margin:4px 0; }
+
+    @media (max-width: 900px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .cart-panel { position:static; height:auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="brand">
+      <div class="logo-icon">&#127835;</div>
+      <div>
+        <h1>Smart Canteen POS App</h1>
+        <p>Pure C Business Logic &bull; Interactive Web Companion</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-admin" onclick="openAdminModal()">&#9881;&#65039; Admin Portal</button>
+      <button class="btn btn-primary" onclick="window.open('Smart_Canteen_Presentation.pptx')">&#128202; Open PPT Deck</button>
+    </div>
+  </header>
+
+  <!-- App Layout -->
+  <main class="app-layout">
+    
+    <!-- Left: Menu Catalog -->
+    <section class="catalog-section">
+      <!-- Student Loyalty Bar -->
+      <div class="banner-loyalty">
+        <div>
+          <strong style="color:var(--accent);">&#127942; Student Loyalty Cashback</strong>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:2px;">Get 5% digital cashback on your college Roll Number!</p>
+        </div>
+        <div class="loyalty-input-wrap">
+          <input type="text" id="studentIdInput" class="input-box" placeholder="Roll No (e.g. 2026CSE001)" value="2026CSE001">
+          <button class="btn btn-primary" onclick="lookupStudent()">Apply ID</button>
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <div class="category-tabs">
+        <button class="tab-btn active" onclick="filterCategory('all', this)">All Items</button>
+        <button class="tab-btn" onclick="filterCategory('Meals', this)">&#127858; Meals</button>
+        <button class="tab-btn" onclick="filterCategory('Snacks', this)">&#129386; Snacks</button>
+        <button class="tab-btn" onclick="filterCategory('Beverages', this)">&#9749; Beverages</button>
+        <button class="tab-btn" onclick="filterCategory('Desserts', this)">&#127856; Desserts</button>
+      </div>
+
+      <!-- Food Grid -->
+      <div class="items-grid" id="itemsGrid"></div>
+    </section>
+
+    <!-- Right: Live Cart -->
+    <aside class="cart-panel">
+      <div>
+        <div class="cart-header">
+          <div class="cart-title">&#128722; Current Order</div>
+          <button style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.8rem;" onclick="clearCart()">Clear All</button>
+        </div>
+        
+        <div class="cart-items-list" id="cartList">
+          <div class="cart-empty">Your cart is empty.<br>Click "+ Add" on any food item to begin.</div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div>
+        <div id="comboBanner" class="combo-badge" style="display:none; margin-bottom:8px;">
+          &#127881; Meal + Beverage Combo: Rs.10 Discount Applied!
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-row">
+            <span>Customer:</span>
+            <span id="custDisplay">2026CSE001 (Aarav)</span>
+          </div>
+          <div class="summary-row">
+            <span>Subtotal:</span>
+            <span id="subtotalDisplay">&#8377;0.00</span>
+          </div>
+          <div class="summary-row" id="loyaltyRow" style="display:none; color:var(--accent);">
+            <span>Loyalty Cashback:</span>
+            <span id="loyaltyDisplay">-&#8377;0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>GST (5%):</span>
+            <span id="gstDisplay">&#8377;0.00</span>
+          </div>
+          <div class="summary-row summary-total">
+            <span>Grand Total:</span>
+            <span id="grandTotalDisplay">&#8377;0.00</span>
+          </div>
+        </div>
+
+        <button id="btnCheckout" class="btn-checkout" onclick="openCheckoutModal()" disabled>Checkout & Print Bill</button>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Checkout / Receipt Modal -->
+  <div class="modal-overlay" id="checkoutModal">
+    <div class="modal-box">
+      <h2 style="font-size:1.2rem; margin-bottom:8px;">Confirm & Pay</h2>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">Select payment mode to finalize invoice:</p>
+      
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px;">
+        <button class="btn btn-admin" style="justify-content:center;" onclick="setPayment('UPI')">UPI</button>
+        <button class="btn btn-admin" style="justify-content:center;" onclick="setPayment('Cash')">Cash</button>
+        <button class="btn btn-admin" style="justify-content:center;" onclick="setPayment('Card')">Card</button>
+      </div>
+
+      <div class="modal-receipt" id="modalReceipt">
+        <!-- Rendered Receipt -->
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn btn-primary" style="flex:1; justify-content:center;" onclick="finalizeOrder()">Complete & Print</button>
+        <button class="btn btn-admin" onclick="closeCheckoutModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-box">
+      <h2 style="font-size:1.2rem; margin-bottom:12px;">&#128274; Admin Inventory Control</h2>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:0.8rem; color:var(--muted);">Admin Password (default: admin123):</label>
+        <input type="password" id="adminPassword" class="input-box" style="width:100%; margin-top:4px;" placeholder="admin123">
+      </div>
+      <div id="adminContent" style="display:none;">
+        <p style="font-size:0.85rem; color:var(--accent); margin-bottom:10px;">Authenticated as Manager</p>
+        <div style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">Quick Stock Restock:</div>
+        <div id="adminStockList" style="max-height:200px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn btn-primary" id="btnAdminAuth" onclick="verifyAdmin()">Login</button>
+        <button class="btn btn-admin" onclick="closeAdminModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Menu Inventory state matching C data structures
+    const menuItems = [
+      { id: 101, sno: 1, name: "Masala Dosa", category: "Meals", price: 60, stock: 28, emoji: "🥞" },
+      { id: 102, sno: 2, name: "Crispy Veg Samosa", category: "Snacks", price: 15, stock: 41, emoji: "🥟" },
+      { id: 103, sno: 3, name: "Hot Masala Chai", category: "Beverages", price: 15, stock: 58, emoji: "☕" },
+      { id: 104, sno: 4, name: "Cold Coffee Frappe", category: "Beverages", price: 45, stock: 23, emoji: "🥤" },
+      { id: 105, sno: 5, name: "Paneer Kathi Roll", category: "Meals", price: 80, stock: 13, emoji: "🌯" },
+      { id: 106, sno: 6, name: "Grilled Cheese Sandwich", category: "Snacks", price: 50, stock: 3, emoji: "🥪" },
+      { id: 107, sno: 7, name: "Choco Lava Cake", category: "Desserts", price: 65, stock: 0, emoji: "🍫" },
+      { id: 108, sno: 8, name: "Gulab Jamun (2 pcs)", category: "Desserts", price: 40, stock: 18, emoji: "🧆" }
+    ];
+
+    let currentStudent = { id: "2026CSE001", name: "Aarav Sharma", points: 150 };
+    let cart = [];
+    let selectedPayment = "UPI";
+    let activeFilter = "all";
+    let billCounter = 1005;
+
+    function renderMenu() {
+      const grid = document.getElementById("itemsGrid");
+      grid.innerHTML = "";
+      
+      const filtered = activeFilter === "all" ? menuItems : menuItems.filter(i => i.category === activeFilter);
+      
+      filtered.forEach(item => {
+        let stockClass = "stock-in";
+        let stockLabel = `${item.stock} in stock`;
+        let isSoldOut = item.stock <= 0;
+
+        if (isSoldOut) {
+          stockClass = "stock-out";
+          stockLabel = "SOLD OUT";
+        } else if (item.stock < 5) {
+          stockClass = "stock-low";
+          stockLabel = `LOW STOCK (${item.stock})`;
+        }
+
+        const card = document.createElement("div");
+        card.className = "food-card";
+        card.innerHTML = `
+          <div>
+            <div class="food-emoji">${item.emoji}</div>
+            <div class="food-cat">${item.category} &bull; S.No #${item.sno}</div>
+            <div class="food-name">${item.name}</div>
+          </div>
+          <div>
+            <div style="margin-bottom:8px;"><span class="stock-badge ${stockClass}">${stockLabel}</span></div>
+            <div class="food-footer">
+              <div class="food-price">&#8377;${item.price.toFixed(2)}</div>
+              <button class="btn-add" ${isSoldOut ? "disabled" : ""} onclick="addToCart(${item.id})">
+                ${isSoldOut ? "Out of Stock" : "+ Add"}
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterCategory(cat, btn) {
+      activeFilter = cat;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderMenu();
+    }
+
+    function addToCart(itemId) {
+      const item = menuItems.find(i => i.id === itemId);
+      if (!item || item.stock <= 0) return;
+
+      const existing = cart.find(c => c.id === itemId);
+      if (existing) {
+        if (existing.qty + 1 > item.stock) {
+          alert(`Cannot add more! Only ${item.stock} units available in stock.`);
+          return;
+        }
+        existing.qty++;
+      } else {
+        cart.push({ id: item.id, sno: item.sno, name: item.name, price: item.price, qty: 1, category: item.category });
+      }
+      renderCart();
+    }
+
+    function updateQty(itemId, delta) {
+      const item = menuItems.find(i => i.id === itemId);
+      const row = cart.find(c => c.id === itemId);
+      if (!row) return;
+
+      if (delta > 0 && row.qty + delta > item.stock) {
+        alert("Reached maximum available stock!");
+        return;
+      }
+      row.qty += delta;
+      if (row.qty <= 0) {
+        cart = cart.filter(c => c.id !== itemId);
+      }
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+    }
+
+    function renderCart() {
+      const cartList = document.getElementById("cartList");
+      if (cart.length === 0) {
+        cartList.innerHTML = `<div class="cart-empty">Your cart is empty.<br>Click "+ Add" on any food item to begin.</div>`;
+        document.getElementById("btnCheckout").disabled = true;
+        updateTotals(0, false);
+        return;
+      }
+
+      document.getElementById("btnCheckout").disabled = false;
+      cartList.innerHTML = "";
+
+      let subtotal = 0;
+      let hasMealOrSnack = false;
+      let hasDrink = false;
+
+      cart.forEach(c => {
+        const itemTotal = c.price * c.qty;
+        subtotal += itemTotal;
+        if (c.category === "Meals" || c.category === "Snacks") hasMealOrSnack = true;
+        if (c.category === "Beverages") hasDrink = true;
+
+        const el = document.createElement("div");
+        el.className = "cart-item-row";
+        el.innerHTML = `
+          <div class="cart-item-info">
+            <div class="cart-item-name">${c.name}</div>
+            <div class="cart-item-rate">&#8377;${c.price} &times; ${c.qty}</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="updateQty(${c.id}, -1)">-</button>
+            <span>${c.qty}</span>
+            <button class="qty-btn" onclick="updateQty(${c.id}, 1)">+</button>
+          </div>
+          <div class="cart-item-total">&#8377;${itemTotal.toFixed(2)}</div>
+        `;
+        cartList.appendChild(el);
+      });
+
+      const comboEligible = hasMealOrSnack && hasDrink;
+      updateTotals(subtotal, comboEligible);
+    }
+
+    function updateTotals(subtotal, combo) {
+      const comboBanner = document.getElementById("comboBanner");
+      comboBanner.style.display = combo ? "block" : "none";
+
+      let discount = combo ? 10 : 0;
+      let loyaltyUsed = 0;
+
+      if (currentStudent && currentStudent.points > 0 && subtotal > discount) {
+        loyaltyUsed = Math.min(currentStudent.points, 20); // sample redeem up to 20
+        document.getElementById("loyaltyRow").style.display = "flex";
+        document.getElementById("loyaltyDisplay").innerText = `-₹${loyaltyUsed.toFixed(2)}`;
+      } else {
+        document.getElementById("loyaltyRow").style.display = "none";
+      }
+
+      const taxable = Math.max(0, subtotal - discount - loyaltyUsed);
+      const gst = taxable * 0.05;
+      const grandTotal = taxable + gst;
+
+      document.getElementById("subtotalDisplay").innerText = `₹${subtotal.toFixed(2)}`;
+      document.getElementById("gstDisplay").innerText = `₹${gst.toFixed(2)}`;
+      document.getElementById("grandTotalDisplay").innerText = `₹${grandTotal.toFixed(2)}`;
+    }
+
+    function lookupStudent() {
+      const val = document.getElementById("studentIdInput").value.trim();
+      if (!val || val.toUpperCase() === "GUEST") {
+        currentStudent = null;
+        document.getElementById("custDisplay").innerText = "Guest Customer";
+      } else {
+        currentStudent = { id: val, name: "Student (" + val + ")", points: 80 };
+        document.getElementById("custDisplay").innerText = `${val} (${currentStudent.points} pts)`;
+      }
+      renderCart();
+    }
+
+    function setPayment(mode) {
+      selectedPayment = mode;
+      renderModalReceipt();
+    }
+
+    function openCheckoutModal() {
+      renderModalReceipt();
+      document.getElementById("checkoutModal").style.display = "flex";
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById("checkoutModal").style.display = "none";
+    }
+
+    function renderModalReceipt() {
+      let subtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+      let gst = subtotal * 0.05;
+      let total = subtotal + gst;
+
+      let itemsHtml = cart.map(i => `
+        <div class="receipt-row">
+          <span>${i.name} (x${i.qty})</span>
+          <span>&#8377;${(i.price * i.qty).toFixed(2)}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("modalReceipt").innerHTML = `
+        <div style="text-align:center; font-weight:bold; font-size:14px; margin-bottom:4px;">CAMPUS SMART CANTEEN</div>
+        <div style="text-align:center; font-size:11px; margin-bottom:8px;">Tax Invoice &bull; Bill #${billCounter}</div>
+        <div style="border-top:1px dashed #000; margin:6px 0;"></div>
+        <div class="receipt-row"><span>Customer:</span><span>${currentStudent ? currentStudent.id : "GUEST"}</span></div>
+        <div class="receipt-row"><span>Payment:</span><span style="font-weight:bold;">${selectedPayment}</span></div>
+        <div style="border-top:1px dashed #000; margin:6px 0;"></div>
+        ${itemsHtml}
+        <div style="border-top:1px dashed #000; margin:6px 0;"></div>
+        <div class="receipt-row"><span>Subtotal:</span><span>&#8377;${subtotal.toFixed(2)}</span></div>
+        <div class="receipt-row"><span>GST (5%):</span><span>&#8377;${gst.toFixed(2)}</span></div>
+        <div class="receipt-row" style="font-weight:bold; font-size:14px;"><span>GRAND TOTAL:</span><span>&#8377;${total.toFixed(2)}</span></div>
+        <div style="text-align:center; font-size:10px; margin-top:8px;">Thank you for dining with us!</div>
+      `;
+    }
+
+    function finalizeOrder() {
+      // Deduct stock
+      cart.forEach(c => {
+        const item = menuItems.find(i => i.id === c.id);
+        if (item) item.stock = Math.max(0, item.stock - c.qty);
+      });
+
+      billCounter++;
+      alert("Order placed successfully! E-Receipt generated.");
+      clearCart();
+      closeCheckoutModal();
+      renderMenu();
+    }
+
+    function openAdminModal() {
+      document.getElementById("adminModal").style.display = "flex";
+    }
+    function closeAdminModal() {
+      document.getElementById("adminModal").style.display = "none";
+    }
+    function verifyAdmin() {
+      const pwd = document.getElementById("adminPassword").value;
+      if (pwd === "admin123") {
+        document.getElementById("adminContent").style.display = "block";
+        document.getElementById("btnAdminAuth").style.display = "none";
+        renderAdminStock();
+      } else {
+        alert("Incorrect Admin Password! Try 'admin123'");
+      }
+    }
+    function renderAdminStock() {
+      const list = document.getElementById("adminStockList");
+      list.innerHTML = "";
+      menuItems.forEach(i => {
+        const row = document.createElement("div");
+        row.style.display = "flex";
+        row.style.justifyContent = "space-between";
+        row.style.alignItems = "center";
+        row.style.background = "#0f172a";
+        row.style.padding = "6px 10px";
+        row.style.borderRadius = "6px";
+        row.innerHTML = `
+          <span style="font-size:0.8rem;">#${i.sno} ${i.name} (${i.stock} left)</span>
+          <button class="btn btn-primary" style="padding:4px 8px; font-size:0.75rem;" onclick="restockItem(${i.id})">+10 Stock</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+    function restockItem(id) {
+      const item = menuItems.find(i => i.id === id);
+      if (item) {
+        item.stock += 10;
+        renderAdminStock();
+        renderMenu();
+      }
+    }
+
+    // Initialize on load
+    renderMenu();
+    lookupStudent();
+  </script>
+</body>
+</html>
